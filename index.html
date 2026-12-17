@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<title>BIST Sinyal Avcısı</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0b1118;--panel:#131e29;--panel2:#1a2936;--line:#2a3a49;--text:#eef4f8;--muted:#9aabba;--green:#39d98a;--red:#ff6878;--yellow:#f3c969;--blue:#79b8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:18px 16px 12px;background:#101923;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:800;letter-spacing:.4px;font-size:17px}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.pill{font-size:11px;padding:6px 9px;border-radius:20px;background:#193b30;color:var(--green);font-weight:700}
+main{max-width:900px;margin:auto;padding:14px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);padding:10px;border-radius:12px}.stat b{display:block;font-size:18px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+label.opt{display:flex;gap:8px;align-items:center;background:var(--panel2);padding:10px;border-radius:10px;font-size:13px}
+input[type=checkbox],input[type=radio]{accent-color:var(--green);width:17px;height:17px}
+select,input[type=number],input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);width:100%;min-width:0}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+button,.filebtn{border:0;border-radius:10px;background:var(--green);color:#062216;padding:12px 14px;font-weight:800;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}
+.tag{border-radius:20px;padding:4px 8px;font-size:11px;font-weight:800}.buy{background:#173d30;color:var(--green)}.watch{background:#3c3420;color:var(--yellow)}.neutral{background:#263545;color:var(--blue)}
+.signal{background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:12px;margin-top:9px}
+.signalhead{display:flex;justify-content:space-between;align-items:center}.pricegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.pricebox{background:#111c26;border-radius:9px;padding:9px}.pricebox span{display:block;color:var(--muted);font-size:11px}.pricebox b{font-size:15px}
+.notice{padding:10px;border-radius:10px;background:#332d1c;color:#f4d98b;font-size:12px;line-height:1.5}
+footer{padding:0 14px 24px;max-width:900px;margin:auto;color:var(--muted);font-size:11px;line-height:1.5}
+.hidden{display:none!important}
+.chartwrap{background:#0d1721;border:1px solid var(--line);border-radius:12px;padding:8px;overflow:hidden}.charttop{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.chartsvg{width:100%;height:auto;display:block}.chartlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}.chartlegend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.chart-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chart-actions button{padding:8px 10px;font-size:12px}
+@media(min-width:720px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">📈 BIST SİNYAL AVCISI</div><div class="sub">Günlük · Saatlik · 15 dakikalık AL taraması · Deneme sürümü</div></div><span class="pill" id="status">DEMO VERİ</span></div></header>
+<main>
+<section class="card wide">
+<h2>Kontrol paneli</h2>
+<div class="stats">
+ <div class="stat"><span class="small">Takip edilen</span><b id="tracked">6</b></div>
+ <div class="stat"><span class="small">AL adayı</span><b id="buyCount">0</b></div>
+ <div class="stat"><span class="small">Son tarama</span><b id="lastScan" style="font-size:13px">—</b></div>
+</div>
+<p class="small">Bu sürüm örnek mum verileriyle çalışır. Gerçek zamanlı BIST verisi bağlı değildir.</p>
+</section>
+
+<section class="card">
+<h2>1. Tarama ve indikatör ayarları</h2>
+<div class="row">
+ <div><label class="small">Tarama zaman dilimi</label><select id="timeframe"><option value="15 dakika">15 dakika</option><option value="1 saat">1 saat</option><option value="1 gün">Günlük</option></select></div>
+ <div><label class="small">Temas edilecek EMA</label><select id="emaPeriod"><option value="9">EMA 9</option><option value="20" selected>EMA 20</option><option value="50">EMA 50</option><option value="200">EMA 200</option></select></div>
+</div>
+<div class="row" style="margin-top:9px">
+ <div><label class="small">RSI periyodu</label><input id="rsiPeriod" type="number" min="2" max="100" value="14"></div>
+ <div><label class="small">RSI alt sınırı</label><input id="rsiMin" type="number" min="1" max="99" value="50"></div>
+</div>
+<div class="row" style="margin-top:9px">
+ <div><label class="small">Supertrend ATR</label><input id="stAtr" type="number" min="2" max="100" value="10"></div>
+ <div><label class="small">Supertrend çarpanı</label><input id="stFactor" type="number" min=".5" max="10" step=".1" value="3"></div>
+</div>
+<div class="row" style="margin-top:9px">
+ <div><label class="small">MACD hızlı</label><input id="macdFast" type="number" min="2" value="12"></div>
+ <div><label class="small">MACD yavaş</label><input id="macdSlow" type="number" min="3" value="26"></div>
+ <div><label class="small">MACD sinyal</label><input id="macdSignal" type="number" min="2" value="9"></div>
+</div>
+<div class="grid" id="indicators">
+<label class="opt"><input type="checkbox" value="emaTrend"> Fiyat EMA üzerinde</label>
+<label class="opt"><input type="checkbox" value="ema9"> EMA 9 > EMA 20</label>
+<label class="opt"><input type="checkbox" value="ema50"> EMA 20 > EMA 50</label>
+<label class="opt"><input type="checkbox" value="ema200"> Fiyat > EMA 200</label>
+<label class="opt"><input type="checkbox" value="rsi" checked> RSI güçleniyor</label>
+<label class="opt"><input type="checkbox" value="macd"> MACD</label>
+<label class="opt"><input type="checkbox" value="supertrend" checked> Süper Trend</label>
+<label class="opt"><input type="checkbox" value="bb"> Bollinger</label>
+<label class="opt"><input type="checkbox" value="volume"> Hacim artışı</label>
+<label class="opt"><input type="checkbox" value="vwap"> VWAP</label>
+</div>
+<div style="margin-top:12px">
+<label class="small">Sinyal kuralı</label>
+<select id="logic"><option value="all">Seçilen koşulların tamamı (AND)</option><option value="any">Seçilen koşullardan biri (OR)</option><option value="score">En az %70 koşul (puanlama)</option></select>
+</div>
+<div style="margin-top:12px">
+<div class="notice" style="margin-top:12px">Zorunlu AL kuralı: Önceki kapanış seçilen EMA'nın altında olacak; yeni mum EMA'ya fitiliyle temas edecek ve EMA üzerinde kapanacak. Sinyal yalnızca mum kapandıktan sonra kesinleşir.</div>
+</div>
+</section>
+
+<section class="card">
+<h2>2. Hedef ve risk ayarları</h2>
+<div class="row"><div><label class="small">Stop ATR çarpanı</label><input id="stopAtr" type="number" value="1.2" step=".1" min=".2"></div><div><label class="small">Hedef 1 (R)</label><input id="r1" type="number" value="1" step=".5" min=".5"></div></div>
+<div class="row" style="margin-top:9px"><div><label class="small">Hedef 2 (R)</label><input id="r2" type="number" value="2" step=".5" min=".5"></div><div><label class="small">Hedef 3 (R)</label><input id="r3" type="number" value="3" step=".5" min=".5"></div></div>
+<label class="opt" style="margin-top:10px"><input type="checkbox" id="breakeven" checked> Hedef 1 olunca stopu girişe taşı (takip notu)</label>
+</section>
+
+<section class="card wide">
+<h2>3. Tarama</h2>
+<div class="actions"><button id="scan">Şimdi tara</button><button class="secondary" id="notify">Bildirim izni ver</button><button class="secondary" id="demoRefresh">Demo verisini yenile</button></div>
+<p class="small">Bildirimler tarama sayfası açıkken ve tarama çalıştırıldığında tetiklenir. Arka planda sürekli tarama için sunucu ve canlı veri bağlantısı gerekir.</p>
+<div id="results"><p class="muted small">Henüz tarama yapılmadı.</p></div>
+</section>
+
+<section class="card wide" id="chartCard">
+<h2>4. Mum grafik ekranı</h2>
+<p class="small">Bir hisse seçerek mumları, EMA çizgilerini ve sinyal seviyelerini görüntüle. AL işareti yalnızca yüklenen/hesaplanan veride koşul oluştuğunda gösterilir.</p>
+<div class="row"><div><label class="small">Grafik hissesi</label><select id="chartSymbol"></select></div><div><label class="small">Gösterge seti</label><select id="chartSet"><option value="ema">EMA 9 / 20 / 50</option><option value="all">EMA 9 / 20 / 50 / 200</option></select></div></div>
+<div class="chartwrap" style="margin-top:10px"><div class="charttop"><strong id="chartTitle">Hisse grafiği</strong><span class="small" id="chartMeta">—</span></div><div id="chartArea"></div><div class="chartlegend"><span><i style="background:#e7b75c"></i>EMA 9</span><span><i style="background:#67b6ff"></i>EMA 20</span><span><i style="background:#c18cff"></i>EMA 50</span><span><i style="background:#f18b8b"></i>EMA 200</span><span><i style="background:#39d98a"></i>AL</span></div></div>
+<div class="chart-actions"><button class="secondary" id="refreshChart">Grafiği yenile</button></div>
+</section>
+
+<section class="card wide">
+<h2>5. Kendi mum verini yükle (CSV)</h2>
+<p class="small">Gerçek veride denemek için 15 dakikalık OHLCV CSV dosyası yükleyebilirsin. Sütunlar: symbol,time,open,high,low,close,volume. EMA200 dahil hesaplama için her hisse başına en az 201 mum gerekir. Dosya, seçtiğin zaman dilimine ait olmalı.</p>
+<input type="file" id="csv" accept=".csv,text/csv">
+<div id="csvInfo" class="small" style="margin-top:8px">Dosya seçilmedi.</div>
+</section>
+</main>
+<footer>
+<strong>Önemli:</strong> Bu prototip yatırım tavsiyesi değildir. Demo verileri gerçek piyasa fiyatı değildir. Canlı BIST verisi için yetkili veri sağlayıcı aboneliği/API erişimi ve sunucu entegrasyonu gerekir. Teknik indikatörler yanlış sinyal üretebilir; emir gönderimi yapmaz.
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+let data={}, lastSignals=new Set(), csvLoaded=false;
+const demoSymbols=["ASELS","THYAO","BIMAS","PGSUS","TUPRS","AKBNK"];
+function makeSeries(seed,trend=0){
+ let p=seed,arr=[],vol=100000;
+ for(let i=0;i<240;i++){let drift=trend+(Math.sin(i/5+seed)*.15),o=p;p=Math.max(1,p*(1+(Math.sin(i*1.7+seed)*.004)+drift*.001));let c=p,h=Math.max(o,c)*(1+Math.random()*.003),l=Math.min(o,c)*(1-Math.random()*.003);vol=Math.round(60000+Math.random()*100000);arr.push({open:o,high:h,low:l,close:c,volume:vol,time:i})}
+ return arr;
+}
+function seedDemo(){data={ASELS:makeSeries(65,.4),THYAO:makeSeries(285,.25),BIMAS:makeSeries(410,.1),PGSUS:makeSeries(225,-.1),TUPRS:makeSeries(175,.3),AKBNK:makeSeries(68,.2)};$("tracked").textContent=Object.keys(data).length}
+seedDemo();
+function num(id,fallback){const v=Number($(id).value);return Number.isFinite(v)&&v>0?v:fallback}
+function ema(vals,n){let k=2/(n+1),e=vals[0];return vals.map((v,i)=>e=i?v*k+e*(1-k):v)}
+function rsi(vals,n){if(vals.length<n+1)return 50;let g=0,l=0;for(let i=vals.length-n;i<vals.length;i++){let d=vals[i]-vals[i-1];if(d>0)g+=d;else l-=d}let rs=(g/n)/((l/n)||.000001);return 100-100/(1+rs)}
+function atr(a,n=14){let trs=[];for(let i=1;i<a.length;i++)trs.push(Math.max(a[i].high-a[i].low,Math.abs(a[i].high-a[i-1].close),Math.abs(a[i].low-a[i-1].close)));let z=trs.slice(-n);return z.length?z.reduce((x,y)=>x+y,0)/z.length:0}
+function supertrend(a,n,factor){
+ const trs=[0];for(let i=1;i<a.length;i++)trs.push(Math.max(a[i].high-a[i].low,Math.abs(a[i].high-a[i-1].close),Math.abs(a[i].low-a[i-1].close)));
+ let trE=trs.slice(), bands=[],dir=1,prevUpper=0,prevLower=0;
+ for(let i=0;i<a.length;i++){
+  let av=trs.slice(Math.max(0,i-n+1),i+1).reduce((x,y)=>x+y,0)/Math.min(n,i+1),mid=(a[i].high+a[i].low)/2;
+  let upper=mid+factor*av,lower=mid-factor*av;
+  if(i){upper=upper<prevUpper||a[i-1].close>prevUpper?upper:prevUpper;lower=lower>prevLower||a[i-1].close<prevLower?lower:prevLower;
+   if(dir===1&&a[i].close<lower)dir=-1;else if(dir===-1&&a[i].close>upper)dir=1;}
+  bands.push({dir,upper,lower});prevUpper=upper;prevLower=lower;
+ }
+ return bands;
+}
+function calc(a){
+ const c=a.map(x=>x.close),period=num("emaPeriod",20),e9=ema(c,9),e20=ema(c,20),e50=ema(c,50),e200=ema(c,200),sel=ema(c,period);
+ const rp=Math.round(num("rsiPeriod",14)),rs=rsi(c,rp),at=atr(a,14),last=a.at(-1),prev=a.at(-2),st=supertrend(a,Math.round(num("stAtr",10)),num("stFactor",3));
+ const mf=Math.round(num("macdFast",12)),ms=Math.round(num("macdSlow",26)),mg=Math.round(num("macdSignal",9));
+ const mac=ema(c,mf).map((v,i)=>v-ema(c,ms)[i]),sig=ema(mac,mg);
+ const n=a.length-1,prevE=sel[n-1],currE=sel[n];
+ // Strict rule: prior close below selected EMA; current candle's wick spans EMA; close above EMA.
+ const touch=prev.close<prevE && last.low<=currE && last.high>=currE && last.close>currE;
+ const avgVol=a.slice(-21,-1).reduce((s,x)=>s+x.volume,0)/20;
+ const cond={
+  emaTrend:last.close>currE,
+  ema9:e9[n]>e20[n],
+  ema50:e20[n]>e50[n],
+  ema200:last.close>e200[n],
+  rsi:rs>num("rsiMin",50)&&rs<75,
+  macd:mac[n]>sig[n]&&mac[n-1]<=sig[n-1],
+  supertrend:st[n].dir===1,
+  bb:(()=>{let z=c.slice(-20),m=z.reduce((x,y)=>x+y,0)/z.length,sd=Math.sqrt(z.reduce((s,x)=>s+(x-m)**2,0)/z.length);return last.close>m+sd})(),
+  volume:last.volume>avgVol*1.5,
+  vwap:last.close>(a.slice(-20).reduce((s,x)=>s+x.close*x.volume,0)/(a.slice(-20).reduce((s,x)=>s+x.volume,0)||1))
+ };
+ return {last,prev,at,rs,ema:currE,touch,cond,st:st[n].dir};
+}
+function money(x){return x.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" TL"}
+function scan(){
+ const selected=[...document.querySelectorAll('#indicators input:checked')].map(x=>x.value),logic=$("logic").value;
+ if(!selected.length){$("results").innerHTML='<p class="notice">Ek filtrelerden en az birini seç. EMA temas kuralı her zaman zorunludur.</p>';return}
+ const rows=[],watch=[];let buys=0;
+ for(const sym of Object.keys(data)){
+  const x=calc(data[sym]);const hits=selected.filter(k=>x.cond[k]),score=hits.length/selected.length;
+  const filtersOK=logic==="all"?score===1:logic==="any"?score>0:score>=.7;
+  const buy=x.touch&&filtersOK;
+  const entry=x.last.close,stop=entry-x.at*num("stopAtr",1.2),risk=Math.max(entry-stop,entry*.005);
+  const targets=[num("r1",1),num("r2",2),num("r3",3)].map(r=>entry+risk*r);
+  const row={sym,x,score,buy,entry,stop,targets};if(buy){rows.push(row);buys++}
+  else if(x.last.close<=x.ema*1.02)watch.push(row);
+ }
+ $("buyCount").textContent=buys;$("lastScan").textContent=new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+ const signalHTML=rows.length?rows.map(r=>`<div class="signal"><div class="signalhead"><strong>${r.sym}</strong><span class="tag buy">AL SİNYALİ</span></div>
+ <div class="small" style="margin-top:6px">Kapanış: ${money(r.x.last.close)} · EMA ${$("emaPeriod").value}: ${money(r.x.ema)} · RSI: ${r.x.rs.toFixed(1)} · Filtre: ${Math.round(r.score*100)}%</div>
+ <div class="pricegrid"><div class="pricebox"><span>Giriş referansı</span><b>${money(r.entry)}</b></div><div class="pricebox"><span>Stop-loss</span><b style="color:var(--red)">${money(r.stop)}</b></div><div class="pricebox"><span>Satış hedefi 1</span><b style="color:var(--green)">${money(r.targets[0])}</b></div><div class="pricebox"><span>Satış hedefi 2</span><b style="color:var(--green)">${money(r.targets[1])}</b></div><div class="pricebox"><span>Satış hedefi 3</span><b style="color:var(--green)">${money(r.targets[2])}</b></div><div class="pricebox"><span>Supertrend</span><b>${r.x.st===1?"AL yönü":"SAT yönü"}</b></div></div>
+ <div class="small" style="margin-top:8px">AL nedeni: seçilen EMA'ya aşağıdan fitil teması + EMA üzerinde mum kapanışı. Ek filtreler: ${selected.filter(k=>r.x.cond[k]).join(", ")||"yok"}</div></div>`).join(""):'<p class="muted small">Bu taramada kesinleşmiş AL sinyali bulunamadı.</p>';
+ const watchHTML=watch.length?`<h3 style="font-size:14px;margin:16px 0 6px">İzleme listesi · EMA yakını</h3>`+watch.slice(0,15).map(r=>`<div class="signal"><div class="signalhead"><strong>${r.sym}</strong><span class="tag watch">İZLE</span></div><div class="small">Kapanış ${money(r.x.last.close)} · EMA ${$("emaPeriod").value} ${money(r.x.ema)} · Fark ${((r.x.last.close/r.x.ema-1)*100).toFixed(2)}%</div></div>`).join(""):'';
+ $("results").innerHTML=`<h3 style="font-size:14px;margin:14px 0 6px">AL sinyalleri (${rows.length})</h3>${signalHTML}${watchHTML}`;
+ initChartSymbols();
+ rows.forEach(r=>{let key=r.sym+":"+r.x.last.time+":"+$("timeframe").value;if(!lastSignals.has(key)){notifyUser(r.sym+" AL sinyali",`Giriş ${money(r.entry)} · Hedef 1 ${money(r.targets[0])} · Stop ${money(r.stop)}`);lastSignals.add(key)}});
+}
+function notifyUser(title,body){if("Notification"in window&&Notification.permission==="granted"){new Notification(title,{body})}}
+function initChartSymbols(){const sel=$("chartSymbol"),old=sel.value;sel.innerHTML=Object.keys(data).sort().map(s=>`<option value="${s}">${s}</option>`).join("");if(old&&data[old])sel.value=old;drawChart()}
+function drawChart(){const sym=$("chartSymbol").value||Object.keys(data)[0];if(!sym||!data[sym]){$("chartArea").innerHTML='<p class="small">Grafik için veri bulunamadı.</p>';return}const a=data[sym].slice(-70),c=a.map(x=>x.close),e9=ema(c,9),e20=ema(c,20),e50=ema(c,50),e200=ema(c,200);const W=760,H=330,L=12,R=54,T=16,B=24,plotW=W-L-R,plotH=H-T-B;let lo=Math.min(...a.map(x=>x.low)),hi=Math.max(...a.map(x=>x.high)),pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;const y=v=>T+(hi-v)/(hi-lo)*plotH,x=i=>L+(i+.5)*plotW/a.length,bodyW=Math.max(3,plotW/a.length*.58);const priceY=v=>y(v).toFixed(1);let svg=`<svg class="chartsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${sym} mum grafiği">`;
+for(let k=0;k<5;k++){let val=lo+(hi-lo)*k/4,yy=y(val);svg+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#263746" stroke-width="1"/><text x="${W-4}" y="${yy+4}" text-anchor="end" fill="#9aabba" font-size="11">${val.toFixed(2)}</text>`}
+a.forEach((d,i)=>{let xx=x(i),up=d.close>=d.open,col=up?'#39d98a':'#ff6878',top=y(Math.max(d.open,d.close)),bot=y(Math.min(d.open,d.close)),hh=Math.max(1,bot-top);svg+=`<line x1="${xx}" y1="${y(d.high)}" x2="${xx}" y2="${y(d.low)}" stroke="${col}" stroke-width="1.4"/><rect x="${xx-bodyW/2}" y="${top}" width="${bodyW}" height="${hh}" fill="${col}" rx="1"/>`});
+function line(vals,color){let pts=vals.map((v,i)=>`${x(i)},${y(v)}`).join(' ');return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.8" opacity=".95"/>`}
+svg+=line(e9,'#e7b75c')+line(e20,'#67b6ff')+line(e50,'#c18cff');if($("chartSet").value==='all')svg+=line(e200,'#f18b8b');
+const last=a.at(-1),n=a.length-1,selE=Number($("emaPeriod").value),selArr=ema(c,selE),touch=n>0&&a[n-1].close<selArr[n-1]&&last.low<=selArr[n]&&last.high>=selArr[n]&&last.close>selArr[n];if(touch){let xx=x(n),yy=y(last.low)-18;svg+=`<rect x="${xx-15}" y="${Math.max(2,yy-14)}" width="30" height="17" rx="5" fill="#39d98a"/><text x="${xx}" y="${Math.max(14,yy-2)}" text-anchor="middle" fill="#062216" font-size="10" font-weight="800">AL</text>`}
+svg+='</svg>';$('chartArea').innerHTML=svg;$('chartTitle').textContent=sym+' · Mum grafik';$('chartMeta').textContent=`${$('timeframe').value} · ${a.length} mum · Son kapanış ${money(last.close)}`}
+$('chartSymbol').onchange=drawChart;$('chartSet').onchange=drawChart;$('refreshChart').onclick=drawChart;
+$("scan").onclick=scan;$("demoRefresh").onclick=()=>{seedDemo();scan()};
+$("notify").onclick=async()=>{if(!("Notification"in window)){alert("Bu tarayıcı bildirimleri desteklemiyor.");return}let p=await Notification.requestPermission();alert(p==="granted"?"Bildirim izni verildi.":"Bildirim izni verilmedi.")};
+$("csv").onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;let t=await f.text(),lines=t.trim().split(/\r?\n/),head=lines.shift().split(",").map(x=>x.trim().toLowerCase());
+ let ix=k=>head.indexOf(k),required=["symbol","open","high","low","close","volume"];
+ if(required.some(k=>ix(k)<0)){$("csvInfo").textContent="CSV başlıkları eksik. Gerekli: "+required.join(", ");return}
+ let next={};for(let line of lines){let p=line.split(",");let s=p[ix("symbol")].trim().toUpperCase();(next[s]??=[]).push({open:+p[ix("open")],high:+p[ix("high")],low:+p[ix("low")],close:+p[ix("close")],volume:+p[ix("volume")],time:ix("time")>=0?p[ix("time")]:next[s]?.length||0})}
+ let count=0;Object.keys(next).forEach(s=>{next[s].sort((a,b)=>String(a.time).localeCompare(String(b.time)));if(next[s].length>=201){data[s]=next[s];count++}});
+ $("tracked").textContent=Object.keys(data).length;$("csvInfo").textContent=count?`${count} hisse yüklendi. Seçtiğin zaman dilimine ait CSV verisini yüklediğinden emin ol.`:"Yeterli mum yok. EMA200 hesaplaması için hisse başına en az 201 mum yükle.";if(count){initChartSymbols();scan();}
+};
+const settingsIds=["timeframe","emaPeriod","rsiPeriod","rsiMin","stAtr","stFactor","macdFast","macdSlow","macdSignal","logic","stopAtr","r1","r2","r3"];
+function saveSettings(){const s={};settingsIds.forEach(id=>s[id]=$(id).value);s.indicators=[...document.querySelectorAll('#indicators input')].map(x=>[x.value,x.checked]);localStorage.setItem("bistScannerSettings",JSON.stringify(s))}
+function loadSettings(){try{const s=JSON.parse(localStorage.getItem("bistScannerSettings")||"{}");settingsIds.forEach(id=>{if(s[id]!==undefined)$(id).value=s[id]});(s.indicators||[]).forEach(([v,c])=>{const el=document.querySelector(`#indicators input[value="${v}"]`);if(el)el.checked=c})}catch(e){}}
+loadSettings();initChartSymbols();document.querySelectorAll("input,select").forEach(el=>el.addEventListener("change",saveSettings));
+if("serviceWorker"in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
+</script>
+</body></html>
